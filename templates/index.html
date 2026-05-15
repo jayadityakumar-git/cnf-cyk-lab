@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CNF CYK Lab</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body{
+            font-family: 'Space Grotesk', sans-serif;
+
+            background-image:
+            linear-gradient(#dcdcdc 1px, transparent 1px),
+            linear-gradient(90deg, #dcdcdc 1px, transparent 1px);
+
+            background-size: 40px 40px;
+        }
+    </style>
+</head>
+
+<body class="bg-[#f5f5f5] text-black">
+
+    <!-- NAVBAR -->
+    <nav class="flex justify-between items-center px-10 py-6 border-b border-black">
+        <h1 class="text-2xl font-bold">CNF/CYK LAB</h1>
+
+        <div class="flex gap-8 text-sm font-medium">
+            <a href="#">Concept</a>
+            <a href="#">Analyzer</a>
+            <a href="#">Method</a>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="grid grid-cols-2 min-h-screen">
+
+        <!-- LEFT -->
+        <div class="flex flex-col justify-center px-16">
+
+            <p class="uppercase tracking-widest text-sm mb-4">
+                Formal Language Theory
+            </p>
+
+            <h1 class="text-[90px] font-bold leading-[0.9]">
+                CNF <br>
+                CYK <br>
+                Analyzer
+            </h1>
+
+            <p class="mt-8 text-lg max-w-xl">
+                Convert CFG into Chomsky Normal Form and test strings
+                using the CYK parsing algorithm visually.
+            </p>
+
+            <button class="mt-10 border border-black px-8 py-4 w-fit hover:bg-black hover:text-white transition">
+                Open Analyzer
+            </button>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="flex items-center justify-center p-10">
+
+            <div class="bg-blue-700 text-white p-10 border border-black w-full h-[500px] flex flex-col justify-center">
+
+                <h2 class="text-5xl font-bold mb-6">
+                    Dynamic Grammar Parsing
+                </h2>
+
+                <p class="text-lg leading-relaxed">
+                    Step-by-step CFG normalization, CNF conversion,
+                    and CYK parsing visualization for automata theory.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+    <!-- ANALYZER SECTION -->
+
+<section class="px-16 py-20 border-t border-black">
+
+    <h2 class="text-6xl font-bold mb-12">
+        Grammar Analyzer
+    </h2>
+
+    <div class="grid grid-cols-2 gap-10">
+
+        <!-- LEFT PANEL -->
+
+        <div class="bg-white border border-black p-8">
+
+            <label class="font-bold text-lg">
+    Context Free Grammar
+</label>
+
+<textarea
+    id="grammar"
+    class="w-full h-64 border border-black mt-4 p-4 font-mono"
+    placeholder="S -> AB | BC"></textarea>
+
+<button
+    id="sampleBtn"
+    class="mt-4 border border-black px-4 py-2 hover:bg-black hover:text-white transition">
+
+    Load Sample
+</button>
+                id="grammar"
+                class="w-full h-64 border border-black mt-4 p-4 font-mono"
+                placeholder="S -> AB | BC"></textarea>
+
+            <label class="font-bold text-lg mt-8 block">
+                Input String
+            </label>
+
+            <input
+                id="string"
+                type="text"
+                class="w-full border border-black p-4 mt-4">
+
+            <button
+    id="analyzeBtn"
+    class="mt-8 bg-blue-700 text-white px-8 py-4 border border-black hover:scale-105 transition">
+
+    Analyze
+</button>
+
+        </div>
+
+        <!-- RIGHT PANEL -->
+
+        <div class="bg-white border border-black p-8">
+
+            <h3 class="text-3xl font-bold mb-6">
+                Output
+            </h3>
+
+            <div class="border border-black p-6 min-h-[500px] overflow-auto">
+
+                <p class="text-gray-500">
+                    Results will appear here...
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+<script>
+
+const button = document.getElementById("analyzeBtn");
+
+const sampleBtn = document.getElementById("sampleBtn");
+
+sampleBtn.addEventListener("click", () => {
+
+    document.getElementById("grammar").value =
+`S -> AB
+A -> a
+B -> b`;
+
+    document.getElementById("string").value = "ab";
+
+});
+
+button.addEventListener("click", async () => {
+
+    const grammar = document.getElementById("grammar").value;
+
+    const string = document.getElementById("string").value;
+
+    const response = await fetch('/analyze', {
+
+        method: 'POST',
+
+        headers: {
+            'Content-Type': 'application/json'
+        },
+
+        body: JSON.stringify({
+            grammar: grammar,
+            string: string
+        })
+
+    });
+
+    const data = await response.json();
+
+    document.querySelector(".min-h-\\[500px\\]").innerHTML = `
+
+        <h3 class="text-3xl font-bold ${data.accepted ? "text-green-600" : "text-red-600"}">
+            ${data.accepted ? "ACCEPTED" : "REJECTED"}
+        </h3>
+
+        <p class="mt-6 font-bold">
+            CYK Table
+        </p>
+
+        <div class="flex flex-col gap-2 mt-6">
+
+            ${data.table.map((row) => `
+
+                <div class="flex gap-3">
+
+                    ${row.map(cell => `
+
+                        <div class="border border-black bg-blue-700 text-white w-24 h-24 flex items-center justify-center font-bold text-lg">
+
+                            ${cell.join(', ')}
+
+                        </div>
+
+                    `).join('')}
+
+                </div>
+
+            `).join('')}
+
+        </div>
+
+        <div class="mt-10">
+
+            <h3 class="text-2xl font-bold mb-4">
+                CNF Conversion Steps
+            </h3>
+
+            <div class="flex flex-col gap-3">
+
+                ${data.steps.map(step => `
+
+                    <div class="border border-black p-4 bg-white font-semibold">
+
+                        ${step}
+
+                    </div>
+
+                `).join('')}
+
+            </div>
+
+        </div>
+
+        <div class="mt-10">
+
+            <h3 class="text-2xl font-bold mb-4">
+                CYK Trace Explanation
+            </h3>
+
+            <div class="flex flex-col gap-3">
+
+                ${data.trace.map(item => `
+
+                    <div class="border border-black p-4 bg-yellow-50">
+
+                        ${item}
+
+                    </div>
+
+                `).join('')}
+
+            </div>
+
+        </div>
+
+    `;
+
+});
+
+</script>
+<footer class="border-t border-black py-10 text-center mt-20">
+
+    <p class="font-semibold">
+        CNF/CYK Lab • Formal Language Theory Project
+    </p>
+
+</footer>
+</body>
+</html>
